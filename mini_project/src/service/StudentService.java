@@ -20,24 +20,8 @@ public class StudentService {
         studentDao.deleteStudentById(id);
     }
 
-    public void deleteAllStudents() {
-        studentDao.deleteAllStudents();
-    }
-
     public Student getStudentById(int id) {
         return studentDao.getStudentById(id);
-    }
-
-    public Student getStudentByName(String name) {
-        return studentDao.getStudentByName(name);
-    }
-
-    public Student getStudentByEmail(String email) {
-        return studentDao.getStudentByEmail(email);
-    }
-
-    public Student getStudentByPhone(String phone) {
-        return studentDao.getStudentByPhone(phone);
     }
 
     public List<Student> getAllStudents() {

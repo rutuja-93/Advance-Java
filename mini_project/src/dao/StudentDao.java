@@ -1,5 +1,6 @@
 package dao;
 
+import lombok.SneakyThrows;
 import model.Student;
 import util.ConnectionUtil;
 
@@ -8,156 +9,87 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class StudentDao {
-
     public void createStudent(Student student) {
-        String sql = "INSERT INTO student (name, roll, address, email, phone, photo) VALUES (?, ?, ?, ?, ?, ?)";
-        try (Connection connection = ConnectionUtil.getConnection();
-             PreparedStatement ps = connection.prepareStatement(sql)) {
-
-            ps.setString(1, student.getName());
-            ps.setString(2, student.getRoll());
-            ps.setString(3, student.getAddress());
-            ps.setString(4, student.getEmail());
-            ps.setString(5, student.getPhone());
-            ps.setString(6, student.getPhoto());
-
-            ps.executeUpdate();
+        Connection connection = ConnectionUtil.getConnection();
+        String query = "insert into student(name,email,phone) values(?,?,?)";
+        try {
+            PreparedStatement preparedStatement = connection.prepareStatement(query);
+            preparedStatement.setString(1, student.getName());
+            preparedStatement.setString(2, student.getEmail());
+            preparedStatement.setString(3, student.getPhone());
+            preparedStatement.executeUpdate();
         } catch (SQLException e) {
-            e.printStackTrace();
+            System.out.println("sql issue " + e.getMessage());
+        } finally {
+            try {
+                connection.close();
+            } catch (SQLException e) {
+                System.out.println("issue while closing the connection");
+            }
         }
+        System.out.println("student record inserted successfully");
     }
 
+    @SneakyThrows
     public void updateStudent(Student student) {
-        String sql = "UPDATE student SET name=?, roll=?, address=?, email=?, phone=?, photo=? WHERE id=?";
-        try (Connection connection = ConnectionUtil.getConnection();
-             PreparedStatement ps = connection.prepareStatement(sql)) {
-
-            ps.setString(1, student.getName());
-            ps.setString(2, student.getRoll());
-            ps.setString(3, student.getAddress());
-            ps.setString(4, student.getEmail());
-            ps.setString(5, student.getPhone());
-            ps.setString(6, student.getPhoto());
-            ps.setInt(7, student.getId());
-
-            ps.executeUpdate();
-        } catch (SQLException e) {
-            e.printStackTrace();
-        }
+        Connection connection = ConnectionUtil.getConnection();
+        String query = "update student set name=?, email=?, phone=? where id=?";
+        PreparedStatement preparedStatement = connection.prepareStatement(query);
+        preparedStatement.setString(1, student.getName());
+        preparedStatement.setString(2, student.getEmail());
+        preparedStatement.setString(3, student.getPhone());
+        preparedStatement.setInt(4, student.getId());
+        preparedStatement.executeUpdate();
+        connection.close();
+        System.out.println("student record updated.");
     }
 
+    @SneakyThrows
     public void deleteStudentById(int id) {
-        String sql = "DELETE FROM student WHERE id=?";
-        try (Connection connection = ConnectionUtil.getConnection();
-             PreparedStatement ps = connection.prepareStatement(sql)) {
-
-            ps.setInt(1, id);
-            ps.executeUpdate();
-        } catch (SQLException e) {
-            e.printStackTrace();
-        }
+        Connection connection = ConnectionUtil.getConnection();
+        String query = "delete from student where id=?";
+        PreparedStatement preparedStatement = connection.prepareStatement(query);
+        preparedStatement.setInt(1, id);
+        preparedStatement.executeUpdate();
+        connection.close();
+        System.out.println("student record deleted.");
     }
 
-    public void deleteAllStudents() {
-        String sql = "DELETE FROM student";
-        try (Connection connection = ConnectionUtil.getConnection();
-             PreparedStatement ps = connection.prepareStatement(sql)) {
-
-            ps.executeUpdate();
-        } catch (SQLException e) {
-            e.printStackTrace();
-        }
-    }
-
+    @SneakyThrows
     public Student getStudentById(int id) {
-        String sql = "SELECT * FROM student WHERE id=?";
-        try (Connection connection = ConnectionUtil.getConnection();
-             PreparedStatement ps = connection.prepareStatement(sql)) {
-
-            ps.setInt(1, id);
-            ResultSet rs = ps.executeQuery();
-            if (rs.next()) {
-                return mapResultSetToStudent(rs);
-            }
-        } catch (SQLException e) {
-            e.printStackTrace();
-        }
-        return null;
-    }
-
-    public Student getStudentByName(String name) {
-        String sql = "SELECT * FROM student WHERE name=?";
-        try (Connection connection = ConnectionUtil.getConnection();
-             PreparedStatement ps = connection.prepareStatement(sql)) {
-
-            ps.setString(1, name);
-            ResultSet rs = ps.executeQuery();
-            if (rs.next()) {
-                return mapResultSetToStudent(rs);
-            }
-        } catch (SQLException e) {
-            e.printStackTrace();
-        }
-        return null;
-    }
-
-    public Student getStudentByEmail(String email) {
-        String sql = "SELECT * FROM student WHERE email=?";
-        try (Connection connection = ConnectionUtil.getConnection();
-             PreparedStatement ps = connection.prepareStatement(sql)) {
-
-            ps.setString(1, email);
-            ResultSet rs = ps.executeQuery();
-            if (rs.next()) {
-                return mapResultSetToStudent(rs);
-            }
-        } catch (SQLException e) {
-            e.printStackTrace();
-        }
-        return null;
-    }
-
-    public Student getStudentByPhone(String phone) {
-        String sql = "SELECT * FROM student WHERE phone=?";
-        try (Connection connection = ConnectionUtil.getConnection();
-             PreparedStatement ps = connection.prepareStatement(sql)) {
-
-            ps.setString(1, phone);
-            ResultSet rs = ps.executeQuery();
-            if (rs.next()) {
-                return mapResultSetToStudent(rs);
-            }
-        } catch (SQLException e) {
-            e.printStackTrace();
-        }
-        return null;
-    }
-
-    public List<Student> getAllStudents() {
-        List<Student> students = new ArrayList<>();
-        String sql = "SELECT * FROM student";
-        try (Connection connection = ConnectionUtil.getConnection();
-             PreparedStatement ps = connection.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
-
-            while (rs.next()) {
-                students.add(mapResultSetToStudent(rs));
-            }
-        } catch (SQLException e) {
-            e.printStackTrace();
-        }
-        return students;
-    }
-
-    private Student mapResultSetToStudent(ResultSet rs) throws SQLException {
+        Connection connection = ConnectionUtil.getConnection();
+        String query = "select * from student where id=?";
+        PreparedStatement preparedStatement = connection.prepareStatement(query);
+        preparedStatement.setInt(1, id);
+        ResultSet resultSet = preparedStatement.executeQuery();
         Student student = new Student();
-        student.setId(rs.getInt("id"));
-        student.setName(rs.getString("name"));
-        student.setRoll(rs.getString("roll"));
-        student.setAddress(rs.getString("address"));
-        student.setEmail(rs.getString("email"));
-        student.setPhone(rs.getString("phone"));
-        student.setPhoto(rs.getString("photo"));
+        while (resultSet.next()) {
+            student.setId(resultSet.getInt("id"));
+            student.setName(resultSet.getString("name"));
+            student.setEmail(resultSet.getString("email"));
+            student.setPhone(resultSet.getString("phone"));
+        }
+        connection.close();
         return student;
     }
+
+    @SneakyThrows
+    public List<Student> getAllStudents() {
+        List<Student> studentList = new ArrayList<>();
+        Connection connection = ConnectionUtil.getConnection();
+        Statement statement = connection.createStatement();
+        String query = "select * from student";
+        ResultSet resultSet = statement.executeQuery(query);
+        while (resultSet.next()) {
+            Student student = new Student();
+            student.setId(resultSet.getInt("id"));
+            student.setName(resultSet.getString("name"));
+            student.setEmail(resultSet.getString("email"));
+            student.setPhone(resultSet.getString("phone"));
+            studentList.add(student);
+        }
+        connection.close();
+        return studentList;
+    }
+
 }

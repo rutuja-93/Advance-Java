@@ -20,24 +20,8 @@ public class StudentController {
         studentService.deleteStudentById(id);
     }
 
-    public void deleteAllStudents() {
-        studentService.deleteAllStudents();
-    }
-
     public Student getStudentById(int id) {
         return studentService.getStudentById(id);
-    }
-
-    public Student getStudentByName(String name) {
-        return studentService.getStudentByName(name);
-    }
-
-    public Student getStudentByEmail(String email) {
-        return studentService.getStudentByEmail(email);
-    }
-
-    public Student getStudentByPhone(String phone) {
-        return studentService.getStudentByPhone(phone);
     }
 
     public List<Student> getAllStudents() {
